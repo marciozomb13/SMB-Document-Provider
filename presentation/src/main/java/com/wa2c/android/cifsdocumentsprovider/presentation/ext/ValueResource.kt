@@ -81,6 +81,7 @@ fun Language.getLabel(context: Context): String {
         Language.CHINESE -> R.string.enum_language_zh_rcn
         Language.MYANMAR -> R.string.enum_language_my
         Language.RUSSIAN -> R.string.enum_language_ru
+        Language.PORTUGUESE -> R.string.enum_language_pt
     }.let {
         context.getString(it)
     }

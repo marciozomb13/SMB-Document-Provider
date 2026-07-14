@@ -16,15 +16,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,9 +33,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -97,8 +100,7 @@ fun HomeScreen(
         onClickItem = { onNavigateEdit(it) },
         onClickAddItem = { onNavigateEdit(null) },
         onClickSearchItem = { onNavigateHost() },
-        onDragAndDrop = { from, to -> viewModel.onItemMove(from, to) },
-    )
+    ) { from, to -> viewModel.onItemMove(from, to) }
 }
 
 /**
@@ -116,14 +118,16 @@ fun HomeScreenContainer(
     onClickSearchItem: () -> Unit,
     onDragAndDrop: (from: Int, to: Int) -> Unit,
 ) {
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+
     Scaffold(
         topBar = {
-            TopAppBar(
+            MediumTopAppBar(
                 title = { Text(stringResource(id = R.string.app_name)) },
                 colors = getAppTopAppBarColors(),
                 actions = {
                     IconButton(
-                        onClick = { onClickMenuOpenFile() }
+                        onClick = { onClickMenuOpenFile() },
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.ic_share),
@@ -131,16 +135,18 @@ fun HomeScreenContainer(
                         )
                     }
                     IconButton(
-                        onClick = { onClickMenuSettings() }
+                        onClick = { onClickMenuSettings() },
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.ic_settings),
                             contentDescription = stringResource(id = R.string.home_open_settings),
                         )
                     }
-                }
+                },
+                scrollBehavior = scrollBehavior
             )
         },
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         floatingActionButton = {
             MultiFloatingActionButton(
                 icon = ImageVector.vectorResource(id = R.drawable.ic_add_folder),
@@ -156,8 +162,7 @@ fun HomeScreenContainer(
                         onFabItemClicked = onClickSearchItem
                     ),
                 ),
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
                 showBackgroundEffect = false,
             )
         },
@@ -223,7 +228,7 @@ private fun ConnectionItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = true, onClick = onClick)
-            .padding(horizontal = Theme.Sizes.M, vertical = Theme.Sizes.S)
+            .padding(horizontal = Theme.Sizes.M, vertical = Theme.Sizes.M)
     ) {
         Row(
             modifier = Modifier
@@ -232,7 +237,8 @@ private fun ConnectionItem(
 
             Text(
                 text = connection.name,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .weight(1f)
                     .align(alignment = Alignment.CenterVertically)
@@ -240,7 +246,8 @@ private fun ConnectionItem(
             Text(
                 text = stringResource(id = connection.storage.labelRes)
                     .replace("(", "\n("),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.End,
                 modifier = Modifier
                     .padding(start = Theme.Sizes.S)
@@ -251,6 +258,7 @@ private fun ConnectionItem(
         Text(
             text = connection.uri,
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
