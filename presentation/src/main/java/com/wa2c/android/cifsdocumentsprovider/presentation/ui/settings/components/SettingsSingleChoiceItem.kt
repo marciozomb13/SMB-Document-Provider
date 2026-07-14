@@ -23,8 +23,12 @@ internal fun <T> SettingsSingleChoiceItem(
     selectedItem: MutableState<T>,
 ) {
     val showDialog = remember { mutableStateOf(false) }
+    val currentLabel = items.find { it.value == selectedItem.value }?.label
 
-    SettingsItem(text = title) {
+    SettingsItem(
+        text = title,
+        summary = currentLabel,
+    ) {
         showDialog.value = true
     }
 

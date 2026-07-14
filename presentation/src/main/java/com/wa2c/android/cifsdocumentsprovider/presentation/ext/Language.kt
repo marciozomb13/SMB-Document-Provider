@@ -23,6 +23,8 @@ enum class Language(
     MYANMAR("my"),
     /** Russian */
     RUSSIAN("ru"),
+    /** Portuguese */
+    PORTUGUESE("pt"),
     ;
 
     companion object {
